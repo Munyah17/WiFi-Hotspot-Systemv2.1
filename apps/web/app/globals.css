@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Design tokens — RGB triplets so Tailwind alpha modifiers keep working.
+   `card`, `field` and `sidebar` are pre-composited translucent surfaces.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --background: 243 245 249;
+  --foreground: 13 19 33;
+  --muted: 93 104 124;
+  --subtle: 148 158 175;
+  --line: 222 227 236;
+  --raised: 238 241 246;
+  --hover: 232 236 243;
+
+  --card-bg: rgb(255 255 255 / 0.78);
+  --field-bg: rgb(255 255 255 / 0.9);
+  --sidebar-bg: rgb(255 255 255 / 0.7);
+
+  --grid-line: rgb(15 23 42 / 0.05);
+  --scrollbar: rgb(15 23 42 / 0.22);
+
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+  --shadow-card-hover: 0 8px 24px -6px rgb(15 23 42 / 0.12), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+  --shadow-pop: 0 24px 64px -16px rgb(15 23 42 / 0.22), 0 8px 24px -8px rgb(15 23 42 / 0.1);
+
+  --glow-a: rgb(99 102 241 / 0.16);
+  --glow-b: rgb(34 211 238 / 0.12);
+  --glow-c: rgb(139 92 246 / 0.13);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: 6 8 13;
+  --foreground: 229 234 244;
+  --muted: 148 158 178;
+  --subtle: 99 110 130;
+  --line: 42 51 68;
+  --raised: 24 30 43;
+  --hover: 33 41 57;
+
+  --card-bg: rgb(15 20 31 / 0.62);
+  --field-bg: rgb(9 13 21 / 0.55);
+  --sidebar-bg: rgb(9 12 20 / 0.78);
+
+  --grid-line: rgb(148 163 184 / 0.055);
+  --scrollbar: rgb(148 163 184 / 0.28);
+
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-card-hover: 0 12px 32px -8px rgb(0 0 0 / 0.55), 0 1px 0 0 rgb(255 255 255 / 0.05) inset;
+  --shadow-pop: 0 24px 80px -16px rgb(0 0 0 / 0.7), 0 8px 28px -8px rgb(0 0 0 / 0.5);
+
+  --glow-a: rgb(99 102 241 / 0.22);
+  --glow-b: rgb(34 211 238 / 0.1);
+  --glow-c: rgb(139 92 246 / 0.16);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background-color: rgb(var(--background));
+  color: rgb(var(--foreground));
+  transition: background-color 0.35s ease, color 0.2s ease;
+}
+
+/* Ambient aurora glows + faint blueprint grid, fixed behind everything */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(52rem 32rem at 12% -12%, var(--glow-a), transparent 62%),
+    radial-gradient(40rem 30rem at 92% 4%, var(--glow-b), transparent 60%),
+    radial-gradient(56rem 40rem at 78% 112%, var(--glow-c), transparent 62%);
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% -5%, black 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 65% at 50% -5%, black 20%, transparent 78%);
+}
+
+::selection {
+  background-color: rgb(99 102 241 / 0.28);
+}
+
+/* Slim, subtle scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Focus affordance */
+:focus-visible {
+  outline: 2px solid rgb(99 102 241 / 0.55);
+  outline-offset: 2px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: none;
+}
+
+/* Tabular numbers for data-dense UI */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Gradient headline text */
+.text-glow {
+  background: linear-gradient(120deg, #818cf8, #c084fc 45%, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Staggered entrance helper */
+.stagger > * {
+  animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 150ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(6) { animation-delay: 250ms; }
+.stagger > *:nth-child(7) { animation-delay: 300ms; }
+.stagger > *:nth-child(8) { animation-delay: 350ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

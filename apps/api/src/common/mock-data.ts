@@ -1,0 +1,181 @@
+// Mock data for API responses (no database yet)
+
+export const mockUser = {
+  id: '1',
+  email: 'admin@hotspotcloud.com',
+  firstName: 'Demo',
+  lastName: 'Admin',
+  role: 'admin',
+  tenantId: 'demo-tenant',
+};
+
+export const mockDevices = [
+  {
+    id: '1',
+    name: 'Harare CBD Router',
+    vendor: 'mikrotik',
+    model: 'RB951G-2HnD',
+    ipAddress: '192.168.1.1',
+    status: 'online',
+    siteId: '1',
+    lastSeenAt: new Date().toISOString(),
+    uptimeSeconds: 86400,
+    firmwareVersion: '7.12',
+  },
+  {
+    id: '2',
+    name: 'Chitungwiza AP',
+    vendor: 'ruijie',
+    model: 'RG-EG105G-P-V2',
+    ipAddress: '192.168.1.2',
+    status: 'online',
+    siteId: '2',
+    lastSeenAt: new Date().toISOString(),
+    uptimeSeconds: 43200,
+    firmwareVersion: '3.6',
+  },
+  {
+    id: '3',
+    name: 'Gweru Router',
+    vendor: 'tplink',
+    model: 'EAP225',
+    ipAddress: '192.168.1.3',
+    status: 'offline',
+    siteId: '3',
+    lastSeenAt: new Date(Date.now() - 3600000).toISOString(),
+    uptimeSeconds: 0,
+    firmwareVersion: '1.5',
+  },
+];
+
+export const mockSites = [
+  { id: '1', name: 'Harare CBD', address: '123 Main St', city: 'Harare', status: 'online' },
+  { id: '2', name: 'Chitungwiza', address: '456 Second St', city: 'Chitungwiza', status: 'online' },
+  { id: '3', name: 'Gweru', address: '789 Third St', city: 'Gweru', status: 'offline' },
+];
+
+export const mockPackages = [
+  {
+    id: '1',
+    name: '1 Hour',
+    description: 'Quick browse package',
+    durationMinutes: 60,
+    price: 0.25,
+    currency: 'USD',
+    downloadSpeedKbps: 2048,
+    uploadSpeedKbps: 1024,
+    maxDevices: 1,
+    isActive: true,
+  },
+  {
+    id: '2',
+    name: 'Daily',
+    description: '24-hour access',
+    durationMinutes: 1440,
+    price: 0.75,
+    currency: 'USD',
+    downloadSpeedKbps: 4096,
+    uploadSpeedKbps: 2048,
+    maxDevices: 2,
+    isActive: true,
+  },
+  {
+    id: '3',
+    name: 'Weekly',
+    description: '7-day access',
+    durationMinutes: 10080,
+    price: 3.00,
+    currency: 'USD',
+    downloadSpeedKbps: 8192,
+    uploadSpeedKbps: 4096,
+    maxDevices: 3,
+    isActive: true,
+  },
+  {
+    id: '4',
+    name: 'Monthly',
+    description: '30-day access',
+    durationMinutes: 43200,
+    price: 10.00,
+    currency: 'USD',
+    downloadSpeedKbps: 10240,
+    uploadSpeedKbps: 5120,
+    maxDevices: 5,
+    isActive: true,
+  },
+];
+
+export const mockVouchers = [
+  {
+    id: '1',
+    code: 'ABC1234567',
+    username: 'user1',
+    password: 'pass1',
+    packageId: '1',
+    status: 'active',
+    activatedAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 3600000).toISOString(),
+    dataUsedMb: 150,
+    timeUsedMinutes: 45,
+    maxDevices: 1,
+    devicesUsed: 1,
+  },
+  {
+    id: '2',
+    code: 'DEF2345678',
+    username: 'user2',
+    password: 'pass2',
+    packageId: '2',
+    status: 'unused',
+    activatedAt: null,
+    expiresAt: null,
+    dataUsedMb: 0,
+    timeUsedMinutes: 0,
+    maxDevices: 2,
+    devicesUsed: 0,
+  },
+];
+
+export const mockCustomers = [
+  {
+    id: '1',
+    name: 'John Doe',
+    phone: '+263771234567',
+    email: 'john@example.com',
+    status: 'active',
+    totalSpent: 25.50,
+    lastPurchaseAt: new Date().toISOString(),
+  },
+  {
+    id: '2',
+    name: 'Jane Smith',
+    phone: '+263772345678',
+    email: 'jane@example.com',
+    status: 'active',
+    totalSpent: 12.75,
+    lastPurchaseAt: new Date(Date.now() - 86400000).toISOString(),
+  },
+];
+
+export const mockPayments = [
+  {
+    id: '1',
+    customerId: '1',
+    amount: 0.75,
+    currency: 'USD',
+    paymentMethod: 'ecocash',
+    status: 'completed',
+    transactionId: 'TXN123456',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: '2',
+    customerId: '2',
+    amount: 3.00,
+    currency: 'USD',
+    paymentMethod: 'onemoney',
+    status: 'completed',
+    transactionId: 'TXN234567',
+    createdAt: new Date(Date.now() - 3600000).toISOString(),
+  },
+];
