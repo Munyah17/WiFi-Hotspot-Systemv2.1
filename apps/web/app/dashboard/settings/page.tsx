@@ -1,15 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { mockUser } from '@/lib/mock-data';
+import { getStoredUser } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { CheckoutModal, type CheckoutPlan } from '@/components/billing/CheckoutModal';
+import { Clock, CheckCircle2, XCircle } from 'lucide-react';
+
+const checkoutPlans: Record<string, CheckoutPlan> = {
+  basic: { id: 'basic', name: 'Basic', priceUsd: 10, routerRange: '1', recurring: true },
+  business: { id: 'business', name: 'Business', priceUsd: 20, routerRange: '2–15', recurring: true },
+  enterprise: { id: 'enterprise', name: 'Enterprise', priceUsd: 50, routerRange: '16–100', recurring: true },
+  lifetime: { id: 'lifetime', name: 'Lifetime', priceUsd: 500, routerRange: 'unlimited', recurring: false },
+};
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('profile');
+  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
+  const [checkoutPlan, setCheckoutPlan] = useState<CheckoutPlan | null>(null);
+  const [billingResult, setBillingResult] = useState<'success' | 'cancelled' | null>(null);
+
+  useEffect(() => {
+    setTrialEndsAt(getStoredUser()?.trialEndsAt ?? null);
+    const p = new URLSearchParams(window.location.search).get('billing');
+    if (p === 'success' || p === 'cancelled') {
+      setBillingResult(p);
+      setActiveTab('billing');
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
+
+  const trialDaysLeft = trialEndsAt
+    ? Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / 86400000)
+    : 0;
+  const trialing = trialDaysLeft > 0;
   const [profile, setProfile] = useState({
     firstName: mockUser.firstName,
     lastName: mockUser.lastName,
@@ -38,14 +66,14 @@ export default function SettingsPage() {
     <div>
       <PageHeader title="Settings" subtitle="Manage your profile, business, and security" />
 
-      <div className="mb-6 inline-flex rounded-xl border border-line bg-card p-1 shadow-sm backdrop-blur-xl">
+      <div className="mb-6 inline-flex rounded-xl border border-line bg-card p-1 shadow-sm">
         {(['profile', 'business', 'billing', 'security'] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`rounded-lg px-4 py-1.5 text-[13px] font-medium capitalize transition-all duration-150 ${
+            className={`rounded-lg px-4 py-1.5 text-[13px] font-medium capitalize transition-colors duration-150 ${
               activeTab === tab
-                ? 'bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-[inset_0_1px_0_0_rgb(255_255_255/0.2),0_4px_12px_-4px_rgb(99_102_241/0.5)]'
+                ? 'bg-brand-600 text-white shadow-sm'
                 : 'text-muted hover:bg-hover hover:text-foreground'
             }`}
           >
@@ -149,28 +177,75 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              <div className="rounded-xl border border-brand-500/25 bg-brand-500/10 p-4">
-                <h3 className="font-semibold text-foreground">Current Plan: Growth</h3>
-                <p className="text-sm text-muted">$7.99/month • Renews on Dec 15, 2026</p>
+              {billingResult === 'success' && (
+                <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
+                  <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+                  Payment successful — your plan is now active.
+                </div>
+              )}
+              {billingResult === 'cancelled' && (
+                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
+                  <XCircle size={16} className="mt-0.5 shrink-0" />
+                  Checkout was cancelled — no charge was made.
+                </div>
+              )}
+              {trialing && (
+                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
+                  <Clock size={16} className="mt-0.5 shrink-0" />
+                  <p>
+                    <span className="font-medium">
+                      Free trial — {trialDaysLeft} day{trialDaysLeft === 1 ? '' : 's'} remaining
+                    </span>{' '}
+                    (ends {new Date(trialEndsAt!).toLocaleDateString()}). Routers enrolled
+                    during your trial are permanently registered and can't be re-trialed
+                    on another account. Pick a plan below to keep them online.
+                  </p>
+                </div>
+              )}
+              <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-500/25 dark:bg-brand-500/10">
+                <h3 className="font-semibold text-foreground">Current Plan: Business</h3>
+                <p className="text-sm text-muted">$20/month • Up to 15 routers • Renews on Jan 15, 2027</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="rounded-xl border border-line bg-field p-4">
-                  <h4 className="font-medium text-foreground">Starter</h4>
-                  <p className="tnum font-display text-2xl font-semibold text-foreground">$3.99<span className="text-sm font-normal text-muted">/mo</span></p>
-                  <Button variant="outline" className="mt-2 w-full">Downgrade</Button>
+                  <h4 className="font-medium text-foreground">Basic</h4>
+                  <p className="tnum font-display text-2xl font-semibold text-foreground">$10<span className="text-sm font-normal text-muted">/mo</span></p>
+                  <p className="mt-1 text-xs text-subtle">1 router</p>
+                  <Button variant="outline" className="mt-2 w-full" onClick={() => setCheckoutPlan(checkoutPlans.basic)}>Downgrade</Button>
                 </div>
-                <div className="relative rounded-xl border-2 border-brand-500/60 bg-brand-500/10 p-4 shadow-glow-sm">
-                  <span className="absolute -top-2.5 right-3 rounded-full bg-gradient-to-r from-brand-500 to-violet-500 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                <div className="relative rounded-xl border-2 border-brand-500 bg-card p-4">
+                  <span className="absolute -top-2.5 right-3 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                     Active
                   </span>
-                  <h4 className="font-medium text-foreground">Growth</h4>
-                  <p className="tnum font-display text-2xl font-semibold text-foreground">$7.99<span className="text-sm font-normal text-muted">/mo</span></p>
+                  <h4 className="font-medium text-foreground">Business</h4>
+                  <p className="tnum font-display text-2xl font-semibold text-foreground">$20<span className="text-sm font-normal text-muted">/mo</span></p>
+                  <p className="mt-1 text-xs text-subtle">2–15 routers</p>
                   <Button variant="primary" className="mt-2 w-full" disabled>Current Plan</Button>
                 </div>
                 <div className="rounded-xl border border-line bg-field p-4">
-                  <h4 className="font-medium text-foreground">Business</h4>
-                  <p className="tnum font-display text-2xl font-semibold text-foreground">$14.99<span className="text-sm font-normal text-muted">/mo</span></p>
-                  <Button variant="outline" className="mt-2 w-full">Upgrade</Button>
+                  <h4 className="font-medium text-foreground">Enterprise</h4>
+                  <p className="tnum font-display text-2xl font-semibold text-foreground">$50<span className="text-sm font-normal text-muted">/mo</span></p>
+                  <p className="mt-1 text-xs text-subtle">16–100 routers</p>
+                  <Button variant="outline" className="mt-2 w-full" onClick={() => setCheckoutPlan(checkoutPlans.enterprise)}>Upgrade</Button>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-line bg-field p-4">
+                  <h4 className="font-medium text-foreground">Custom</h4>
+                  <p className="tnum font-display text-2xl font-semibold text-foreground">Negotiable</p>
+                  <p className="mt-1 text-xs text-subtle">Huge fleets & special needs</p>
+                  <a href="mailto:sales@hotspotcloud.com" className="mt-2 block">
+                    <Button variant="outline" className="w-full">Contact sales</Button>
+                  </a>
+                </div>
+                <div className="rounded-xl border border-line bg-field p-4">
+                  <h4 className="font-medium text-foreground">Lifetime</h4>
+                  <p className="tnum font-display text-2xl font-semibold text-foreground">$500<span className="text-sm font-normal text-muted"> once</span></p>
+                  <p className="mt-1 text-xs text-subtle">Unlimited routers</p>
+                  <Button variant="outline" className="mt-2 w-full" onClick={() => setCheckoutPlan(checkoutPlans.lifetime)}>Buy once</Button>
+                  <a href="/terms#fair-usage" className="mt-2 block text-center text-[11px] text-subtle transition-colors hover:text-muted">
+                    Fair Usage Policy applies
+                  </a>
                 </div>
               </div>
             </div>
@@ -201,6 +276,16 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       )}
+
+      <CheckoutModal
+        plan={checkoutPlan}
+        onClose={() => setCheckoutPlan(null)}
+        onSuccess={() => {
+          setCheckoutPlan(null);
+          setBillingResult('success');
+          setTrialEndsAt(null);
+        }}
+      />
     </div>
   );
 }

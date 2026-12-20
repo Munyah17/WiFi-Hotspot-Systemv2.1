@@ -1,9 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateDeviceDto } from './dto/create-device.dto';
 import { mockDevices } from '../common/mock-data';
+import { TrialsService } from '../trials/trials.service';
 
 @Injectable()
 export class DevicesService {
+  constructor(private readonly trialsService: TrialsService) {}
+
   private devices = [...mockDevices];
 
   async findAll(tenantId: string) {
@@ -17,6 +20,15 @@ export class DevicesService {
   }
 
   async create(dto: CreateDeviceDto, tenantId: string) {
+    // Anti trial-hopping: a trialed router's fingerprint is burned forever
+    // and can never be enrolled on another trial (paid plans unaffected).
+    this.trialsService.claimDeviceForTrial(
+      tenantId,
+      this.trialsService.fingerprint({
+        macAddress: dto.macAddress,
+        serialNumber: dto.serialNumber,
+      }),
+    );
     const device = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       ...dto,

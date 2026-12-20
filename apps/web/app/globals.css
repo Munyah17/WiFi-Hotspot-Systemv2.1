@@ -4,60 +4,50 @@
 
 /* ---------------------------------------------------------------------------
    Design tokens — RGB triplets so Tailwind alpha modifiers keep working.
-   `card`, `field` and `sidebar` are pre-composited translucent surfaces.
+   `card`, `field` and `sidebar` are solid surfaces (clean SaaS look).
 --------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
 
-  --background: 243 245 249;
-  --foreground: 13 19 33;
-  --muted: 93 104 124;
-  --subtle: 148 158 175;
-  --line: 222 227 236;
-  --raised: 238 241 246;
-  --hover: 232 236 243;
+  --background: 247 249 251;
+  --foreground: 15 23 42;
+  --muted: 90 102 122;
+  --subtle: 148 158 172;
+  --line: 226 232 240;
+  --raised: 241 245 249;
+  --hover: 236 241 246;
 
-  --card-bg: rgb(255 255 255 / 0.78);
-  --field-bg: rgb(255 255 255 / 0.9);
-  --sidebar-bg: rgb(255 255 255 / 0.7);
+  --card-bg: rgb(255 255 255);
+  --field-bg: rgb(255 255 255);
+  --sidebar-bg: rgb(255 255 255);
 
-  --grid-line: rgb(15 23 42 / 0.05);
-  --scrollbar: rgb(15 23 42 / 0.22);
+  --scrollbar: rgb(15 23 42 / 0.2);
 
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05), 0 1px 3px 0 rgb(15 23 42 / 0.06);
-  --shadow-card-hover: 0 8px 24px -6px rgb(15 23 42 / 0.12), 0 2px 6px -2px rgb(15 23 42 / 0.05);
-  --shadow-pop: 0 24px 64px -16px rgb(15 23 42 / 0.22), 0 8px 24px -8px rgb(15 23 42 / 0.1);
-
-  --glow-a: rgb(99 102 241 / 0.16);
-  --glow-b: rgb(34 211 238 / 0.12);
-  --glow-c: rgb(139 92 246 / 0.13);
+  --shadow-card: 0 0 0 1px rgb(15 23 42 / 0.03), 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-card-hover: 0 0 0 1px rgb(15 23 42 / 0.04), 0 8px 20px -6px rgb(15 23 42 / 0.1);
+  --shadow-pop: 0 0 0 1px rgb(15 23 42 / 0.04), 0 16px 48px -12px rgb(15 23 42 / 0.18);
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: 6 8 13;
-  --foreground: 229 234 244;
-  --muted: 148 158 178;
-  --subtle: 99 110 130;
-  --line: 42 51 68;
-  --raised: 24 30 43;
-  --hover: 33 41 57;
+  --background: 9 14 22;
+  --foreground: 226 232 240;
+  --muted: 148 160 178;
+  --subtle: 100 112 132;
+  --line: 32 42 58;
+  --raised: 22 30 44;
+  --hover: 30 40 56;
 
-  --card-bg: rgb(15 20 31 / 0.62);
-  --field-bg: rgb(9 13 21 / 0.55);
-  --sidebar-bg: rgb(9 12 20 / 0.78);
+  --card-bg: rgb(15 21 32);
+  --field-bg: rgb(12 17 26);
+  --sidebar-bg: rgb(12 17 26);
 
-  --grid-line: rgb(148 163 184 / 0.055);
   --scrollbar: rgb(148 163 184 / 0.28);
 
-  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
-  --shadow-card-hover: 0 12px 32px -8px rgb(0 0 0 / 0.55), 0 1px 0 0 rgb(255 255 255 / 0.05) inset;
-  --shadow-pop: 0 24px 80px -16px rgb(0 0 0 / 0.7), 0 8px 28px -8px rgb(0 0 0 / 0.5);
-
-  --glow-a: rgb(99 102 241 / 0.22);
-  --glow-b: rgb(34 211 238 / 0.1);
-  --glow-c: rgb(139 92 246 / 0.16);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-card-hover: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.06), 0 20px 56px -12px rgb(0 0 0 / 0.6);
 }
 
 html {
@@ -73,37 +63,11 @@ body {
   text-rendering: optimizeLegibility;
   background-color: rgb(var(--background));
   color: rgb(var(--foreground));
-  transition: background-color 0.35s ease, color 0.2s ease;
-}
-
-/* Ambient aurora glows + faint blueprint grid, fixed behind everything */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(52rem 32rem at 12% -12%, var(--glow-a), transparent 62%),
-    radial-gradient(40rem 30rem at 92% 4%, var(--glow-b), transparent 60%),
-    radial-gradient(56rem 40rem at 78% 112%, var(--glow-c), transparent 62%);
-}
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 44px 44px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% -5%, black 20%, transparent 78%);
-  mask-image: radial-gradient(ellipse 90% 65% at 50% -5%, black 20%, transparent 78%);
+  transition: background-color 0.25s ease, color 0.2s ease;
 }
 
 ::selection {
-  background-color: rgb(99 102 241 / 0.28);
+  background-color: rgb(14 165 233 / 0.25);
 }
 
 /* Slim, subtle scrollbars */
@@ -125,7 +89,7 @@ body::after {
 
 /* Focus affordance */
 :focus-visible {
-  outline: 2px solid rgb(99 102 241 / 0.55);
+  outline: 2px solid rgb(14 165 233 / 0.55);
   outline-offset: 2px;
 }
 input:focus-visible,
@@ -139,14 +103,6 @@ button:focus-visible {
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
-}
-
-/* Gradient headline text */
-.text-glow {
-  background: linear-gradient(120deg, #818cf8, #c084fc 45%, #67e8f9);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 /* Staggered entrance helper */

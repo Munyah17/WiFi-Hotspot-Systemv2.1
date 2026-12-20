@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { getRole } from '@/lib/roles';
 
-const DONUT_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#f43f5e', '#64748b'];
+const DONUT_COLORS = ['#0ea5e9', '#10b981', '#f59e0b', '#f43f5e', '#64748b'];
 
 export default function DashboardPage() {
   const [devices, setDevices] = useState<Device[] | null>(null);
@@ -128,7 +128,7 @@ export default function DashboardPage() {
       </div>
 
       {role === 'viewer' && (
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-sky-500/25 bg-sky-500/10 px-4 py-3 text-sm text-sky-700 dark:text-sky-300">
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-300">
           <Eye size={16} className="mt-0.5 shrink-0" />
           <p>
             <span className="font-medium">Read-only access.</span> You're browsing in the Viewer
@@ -218,7 +218,7 @@ export default function DashboardPage() {
               <CardTitle>Revenue</CardTitle>
               <CardDescription>Completed payments, last 7 days</CardDescription>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30">
               <TrendingUp size={12} className="animate-pulse-dot" /> Live
             </span>
           </CardHeader>
@@ -269,7 +269,7 @@ export default function DashboardPage() {
                 {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
               </div>
             ) : recentPayments.length === 0 ? (
-              <p className="px-6 pb-6 text-sm text-slate-400">No payments recorded yet</p>
+              <p className="px-6 pb-6 text-sm text-subtle">No payments recorded yet</p>
             ) : (
               <ul className="divide-y divide-line/60">
                 {recentPayments.map((p) => (
@@ -292,10 +292,10 @@ export default function DashboardPage() {
                     <span
                       className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                         p.status === 'completed'
-                          ? 'bg-emerald-500/10 text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-300'
+                          ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30'
                           : p.status === 'pending'
-                            ? 'bg-amber-500/10 text-amber-700 ring-1 ring-inset ring-amber-500/25 dark:text-amber-300'
-                            : 'bg-red-500/10 text-red-700 ring-1 ring-inset ring-red-500/25 dark:text-red-300'
+                            ? 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30'
+                            : 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30'
                       }`}
                     >
                       {p.status}

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authApi, setAuth, ApiError } from '@/lib/api';
-import { Zap, Mail, Lock, User, Building2, ArrowRight, Loader2 } from 'lucide-react';
+import { Wifi, Mail, Lock, User, Building2, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -69,27 +69,31 @@ export default function RegisterPage() {
   );
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10">
-      <div className="pointer-events-none absolute -top-48 left-1/2 h-[28rem] w-[46rem] -translate-x-1/2 rounded-full bg-brand-500/25 blur-3xl animate-aurora-drift" />
-      <div className="pointer-events-none absolute -bottom-48 -left-24 h-96 w-96 rounded-full bg-violet-500/20 blur-3xl animate-aurora-drift [animation-delay:-6s]" />
-      <div className="pointer-events-none absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl animate-aurora-drift [animation-delay:-12s]" />
+    <div className="relative flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(40rem_18rem_at_50%_-10%,rgb(14_165_233/0.08),transparent_70%)]" />
+
+      <a
+        href="/"
+        className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-[12.5px] font-medium text-muted shadow-sm transition-colors hover:bg-raised hover:text-foreground"
+      >
+        <ArrowLeft size={13} /> Home
+      </a>
 
       <div className="relative w-full max-w-md animate-fade-up">
         <div className="mb-8 flex flex-col items-center">
-          <div className="relative mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-violet-600 shadow-glow animate-float">
-            <span className="absolute inset-0 rounded-2xl shadow-inner-hi" />
-            <Zap size={26} className="text-white" fill="currentColor" />
+          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 shadow-sm">
+            <Wifi size={26} className="text-white" />
           </div>
           <h1 className="font-display text-[26px] font-semibold tracking-tight text-foreground">
-            Create your account
+            Start your 14-day free trial
           </h1>
-          <p className="mt-1.5 text-sm text-muted">Start managing Wi-Fi hotspots in minutes</p>
+          <p className="mt-1.5 text-sm text-muted">No card required — connect your first router in minutes</p>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-7 shadow-pop backdrop-blur-2xl">
+        <div className="rounded-xl border border-line bg-card p-7 shadow-pop">
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-600 dark:text-red-300">
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                 {error}
               </div>
             )}
@@ -103,23 +107,28 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="group flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-brand-500 to-brand-600 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_0_rgb(255_255_255/0.22),0_8px_24px_-6px_rgb(99_102_241/0.6)] transition-all duration-150 hover:from-brand-400 hover:to-brand-600 hover:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.25),0_12px_32px_-6px_rgb(99_102_241/0.7)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60"
+              className="group flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-150 hover:bg-brand-500 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60"
             >
               {loading ? (
                 <Loader2 size={16} className="animate-spin" />
               ) : (
                 <>
-                  Create Account
+                  Start free trial
                   <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
                 </>
               )}
             </button>
           </form>
+
+          <p className="mt-4 text-center text-[12px] leading-relaxed text-subtle">
+            14 days, full features. Routers enrolled during a trial are permanently
+            registered and can't be re-trialed on another account.
+          </p>
         </div>
 
         <p className="mt-6 text-center text-sm text-muted">
           Already have an account?{' '}
-          <a href="/login" className="font-medium text-brand-500 transition-colors hover:text-brand-400 dark:text-brand-300 dark:hover:text-brand-200">
+          <a href="/login" className="font-medium text-brand-600 transition-colors hover:text-brand-500 dark:text-brand-400">
             Sign in
           </a>
         </p>

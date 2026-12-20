@@ -27,6 +27,8 @@ export default function DevicesPage() {
     vendor: 'mikrotik',
     model: '',
     ipAddress: '',
+    macAddress: '',
+    serialNumber: '',
     siteId: '',
   });
 
@@ -46,10 +48,12 @@ export default function DevicesPage() {
       const created = await api.post<Device>('/devices', {
         ...formData,
         siteId: formData.siteId || undefined,
+        macAddress: formData.macAddress || undefined,
+        serialNumber: formData.serialNumber || undefined,
       });
       setDevices([...devices, created]);
       setIsModalOpen(false);
-      setFormData({ name: '', vendor: 'mikrotik', model: '', ipAddress: '', siteId: '' });
+      setFormData({ name: '', vendor: 'mikrotik', model: '', ipAddress: '', macAddress: '', serialNumber: '', siteId: '' });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to create device');
     }
@@ -147,6 +151,11 @@ export default function DevicesPage() {
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add Device">
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+              {error}
+            </p>
+          )}
           <Input
             label="Device Name"
             value={formData.name}
@@ -177,6 +186,23 @@ export default function DevicesPage() {
             onChange={(e) => setFormData({ ...formData, ipAddress: e.target.value })}
             required
           />
+          <div className="grid grid-cols-2 gap-4">
+            <Input
+              label="MAC Address"
+              placeholder="AA:BB:CC:DD:EE:FF"
+              value={formData.macAddress}
+              onChange={(e) => setFormData({ ...formData, macAddress: e.target.value })}
+            />
+            <Input
+              label="Serial Number"
+              value={formData.serialNumber}
+              onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
+            />
+          </div>
+          <p className="text-[11.5px] leading-relaxed text-subtle">
+            During your trial, each router's hardware fingerprint (MAC or serial) is registered
+            permanently and can't be used on another trial.
+          </p>
           <Select
             label="Site"
             value={formData.siteId}

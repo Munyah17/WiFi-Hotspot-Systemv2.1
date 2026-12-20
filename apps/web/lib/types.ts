@@ -7,6 +7,9 @@ export interface User {
   lastName: string;
   role: string;
   tenantId: string;
+  trialEndsAt?: string;
+  /** Set when this session was minted by the super admin's View as Tenant. */
+  superiorSession?: boolean;
 }
 
 export interface AuthTokens {
@@ -21,6 +24,8 @@ export interface Device {
   vendor: string;
   model: string;
   ipAddress?: string;
+  macAddress?: string;
+  serialNumber?: string;
   status: string;
   siteId?: string;
   lastSeenAt?: string | null;

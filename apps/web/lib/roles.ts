@@ -4,9 +4,10 @@
 //   agent  — reseller: vouchers, customers, their sales & reports; no infra/config
 //   viewer — monitoring: can browse most modules, but cannot change anything
 
-export type Role = 'admin' | 'agent' | 'viewer';
+export type Role = 'admin' | 'agent' | 'viewer' | 'superadmin';
 
 const ACCESS: Record<Role, string[]> = {
+  superadmin: ['/dashboard', '/admin'],
   admin: [
     '/dashboard',
     '/dashboard/sites',
@@ -45,18 +46,18 @@ export function getRole(): Role {
   try {
     const raw = localStorage.getItem('user');
     const role = raw ? (JSON.parse(raw) as { role?: string }).role : undefined;
-    return role === 'agent' || role === 'viewer' ? role : 'admin';
+    return normalizeRole(role);
   } catch {
     return 'admin';
   }
 }
 
 export function normalizeRole(role: string | undefined | null): Role {
-  return role === 'agent' || role === 'viewer' ? role : 'admin';
+  return role === 'agent' || role === 'viewer' || role === 'superadmin' ? role : 'admin';
 }
 
 export function canAccessPath(role: Role, pathname: string): boolean {
-  if (pathname === '/demo' || pathname.startsWith('/demo/')) return true;
+  if (role === 'superadmin') return true;
   return ACCESS[role].some(href =>
     href === '/dashboard'
       ? pathname === '/dashboard'
@@ -72,10 +73,12 @@ export const ROLE_LABEL: Record<Role, string> = {
   admin: 'Administrator',
   agent: 'Sales Agent',
   viewer: 'Viewer',
+  superadmin: 'Super Admin',
 };
 
 export const ROLE_BADGE_VARIANT: Record<Role, 'brand' | 'success' | 'default'> = {
   admin: 'brand',
   agent: 'success',
   viewer: 'default',
+  superadmin: 'brand',
 };

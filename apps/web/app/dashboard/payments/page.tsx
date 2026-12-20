@@ -53,6 +53,8 @@ export default function PaymentsPage() {
   const getMethodBadge = (method: string) => {
     const colors: Record<string, string> = {
       ecocash: 'bg-emerald-500/10 text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-300',
+      paynow: 'bg-teal-500/10 text-teal-700 ring-1 ring-inset ring-teal-500/25 dark:text-teal-300',
+      stripe: 'bg-violet-500/10 text-violet-700 ring-1 ring-inset ring-violet-500/25 dark:text-violet-300',
       onemoney: 'bg-sky-500/10 text-sky-700 ring-1 ring-inset ring-sky-500/25 dark:text-sky-300',
       card: 'bg-violet-500/10 text-violet-700 ring-1 ring-inset ring-violet-500/25 dark:text-violet-300',
       cash: 'bg-amber-500/10 text-amber-700 ring-1 ring-inset ring-amber-500/25 dark:text-amber-300',
@@ -76,7 +78,7 @@ export default function PaymentsPage() {
         title="Payments"
         subtitle="Transactions and revenue across all methods"
         actions={
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-2 text-right shadow-sm backdrop-blur-md">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-right shadow-sm dark:border-emerald-500/25 dark:bg-emerald-500/10">
             <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-600 dark:text-emerald-400">Total revenue</p>
             <p className="tnum font-display text-lg font-semibold leading-tight text-emerald-700 dark:text-emerald-300">
               ${totalRevenue.toFixed(2)}

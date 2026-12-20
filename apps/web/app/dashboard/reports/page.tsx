@@ -68,7 +68,7 @@ export default function ReportsPage() {
 
   const bandwidthData = mockReports.bandwidth;
   const uploadBars = bandwidthData.map(b => ({ label: b.date.slice(5), value: b.upload / 1024, color: '#10b981' }));
-  const downloadBars = bandwidthData.map(b => ({ label: b.date.slice(5), value: b.download / 1024, color: '#4f46e5' }));
+  const downloadBars = bandwidthData.map(b => ({ label: b.date.slice(5), value: b.download / 1024, color: '#0ea5e9' }));
 
   const totalRevenue = revenueData.reduce((s, r) => s + r.value, 0);
   const totalUpload = bandwidthData.reduce((s, b) => s + b.upload, 0);
@@ -103,7 +103,7 @@ export default function ReportsPage() {
       {/* Stat cards */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {loading ? (
-          <><Skeleton className="h-28 rounded-2xl" /><Skeleton className="h-28 rounded-2xl" /><Skeleton className="h-28 rounded-2xl" /><Skeleton className="h-28 rounded-2xl" /></>
+          <><Skeleton className="h-28 rounded-xl" /><Skeleton className="h-28 rounded-xl" /><Skeleton className="h-28 rounded-xl" /><Skeleton className="h-28 rounded-xl" /></>
         ) : (
           <>
             <StatCard label="Revenue" value={`$${totalRevenue.toFixed(2)}`} hint="completed payments" icon={<DollarSign size={18} />} accent="emerald" />

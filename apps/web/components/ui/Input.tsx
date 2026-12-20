@@ -19,7 +19,7 @@ export function Input({ label, error, className = '', id, ...props }: InputProps
       )}
       <input
         id={inputId}
-        className={`block w-full rounded-lg border bg-field px-3.5 py-2.5 text-sm text-foreground shadow-sm backdrop-blur-sm transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-subtle focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 ${
+        className={`block w-full rounded-lg border bg-field px-3.5 py-2.5 text-sm text-foreground shadow-sm transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-subtle focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 ${
           error ? 'border-red-500/60 focus:border-red-500 focus:ring-red-500/15' : 'border-line'
         } ${className}`}
         {...props}

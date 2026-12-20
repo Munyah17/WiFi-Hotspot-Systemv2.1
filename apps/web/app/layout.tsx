@@ -1,4 +1,4 @@
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { Inter, Inter_Tight } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
@@ -8,7 +8,7 @@ const inter = Inter({
   display: 'swap',
 });
 
-const display = Space_Grotesk({
+const display = Inter_Tight({
   subsets: ['latin'],
   variable: '--font-display',
   display: 'swap',
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f5f9' },
-    { media: '(prefers-color-scheme: dark)', color: '#06080d' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f9fb' },
+    { media: '(prefers-color-scheme: dark)', color: '#090e16' },
   ],
 };
 
-// Default to the dark theme unless the user explicitly chose light.
-const themeInit = `try{var t=localStorage.getItem('theme');if(t!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}`;
+// Stored preference wins; otherwise follow the OS theme.
+const themeInit = `try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function RootLayout({
   children,

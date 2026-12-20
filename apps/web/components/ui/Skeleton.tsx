@@ -21,5 +21,5 @@ export function TableSkeleton({ rows = 5, cols = 5 }: { rows?: number; cols?: nu
 }
 
 export function CardSkeleton({ className = '' }: { className?: string }) {
-  return <Skeleton className={`h-28 rounded-2xl ${className}`} />;
+  return <Skeleton className={`h-28 rounded-xl ${className}`} />;
 }

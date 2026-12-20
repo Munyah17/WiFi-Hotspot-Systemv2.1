@@ -12,12 +12,12 @@ interface StatCardProps {
 }
 
 const accentStyles: Record<string, string> = {
-  brand: 'bg-brand-500/10 text-brand-600 ring-brand-500/25 dark:text-brand-300',
-  emerald: 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-300',
-  amber: 'bg-amber-500/10 text-amber-600 ring-amber-500/25 dark:text-amber-300',
-  sky: 'bg-sky-500/10 text-sky-600 ring-sky-500/25 dark:text-sky-300',
-  violet: 'bg-violet-500/10 text-violet-600 ring-violet-500/25 dark:text-violet-300',
-  rose: 'bg-rose-500/10 text-rose-600 ring-rose-500/25 dark:text-rose-300',
+  brand: 'bg-brand-50 text-brand-600 ring-brand-600/15 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/25',
+  emerald: 'bg-emerald-50 text-emerald-600 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25',
+  amber: 'bg-amber-50 text-amber-600 ring-amber-600/15 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25',
+  sky: 'bg-sky-50 text-sky-600 ring-sky-600/15 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/25',
+  violet: 'bg-violet-50 text-violet-600 ring-violet-600/15 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-500/25',
+  rose: 'bg-rose-50 text-rose-600 ring-rose-600/15 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25',
 };
 
 export function StatCard({ label, value, hint, icon, trend, accent = 'brand' }: StatCardProps) {
@@ -35,8 +35,8 @@ export function StatCard({ label, value, hint, icon, trend, accent = 'brand' }: 
                 <span
                   className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium ring-1 ring-inset ${
                     trend.positive === false
-                      ? 'bg-red-500/10 text-red-600 ring-red-500/20 dark:text-red-300'
-                      : 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-300'
+                      ? 'bg-red-50 text-red-600 ring-red-600/15 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/25'
+                      : 'bg-emerald-50 text-emerald-600 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25'
                   }`}
                 >
                   {trend.positive === false ? (
@@ -53,7 +53,7 @@ export function StatCard({ label, value, hint, icon, trend, accent = 'brand' }: 
         </div>
         {icon && (
           <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:scale-110 ${accentStyles[accent]}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset transition-transform duration-200 group-hover:scale-105 ${accentStyles[accent]}`}
           >
             {icon}
           </div>

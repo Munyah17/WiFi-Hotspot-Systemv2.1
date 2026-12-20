@@ -1,11 +1,17 @@
 import type { AuthTokens } from './types';
-import { demoRequest, isDemoMode } from './demo';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 const TOKEN_KEY = 'token';
 const REFRESH_TOKEN_KEY = 'refreshToken';
 const USER_KEY = 'user';
+
+// Super admin session lives under its own keys so "View as Tenant" can swap
+// the active token without destroying the superior session.
+const SA_TOKEN_KEY = 'sa-token';
+const SA_REFRESH_KEY = 'sa-refresh';
+const SA_USER_KEY = 'sa-user';
+const IMPERSONATION_KEY = 'impersonating';
 
 export function getToken(): string | null {
   if (typeof window === 'undefined') return null;
@@ -30,6 +36,60 @@ export function clearAuth() {
   localStorage.removeItem(USER_KEY);
 }
 
+/* ---- Super admin session ---- */
+
+export function setSuperAdminAuth(tokens: AuthTokens) {
+  localStorage.setItem(SA_TOKEN_KEY, tokens.accessToken);
+  localStorage.setItem(SA_REFRESH_KEY, tokens.refreshToken);
+  localStorage.setItem(SA_USER_KEY, JSON.stringify(tokens.user));
+}
+
+export function getSuperAdminToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(SA_TOKEN_KEY);
+}
+
+export function getSuperAdminUser() {
+  if (typeof window === 'undefined') return null;
+  const raw = localStorage.getItem(SA_USER_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export function clearSuperAdminAuth() {
+  localStorage.removeItem(SA_TOKEN_KEY);
+  localStorage.removeItem(SA_REFRESH_KEY);
+  localStorage.removeItem(SA_USER_KEY);
+}
+
+/* ---- View as Tenant (impersonation / superior session) ---- */
+
+export interface ImpersonationSession {
+  tenantId: string;
+  tenantName: string;
+  startedAt: string;
+}
+
+export function startImpersonation(tokens: AuthTokens, tenant: { tenantId: string; name: string }) {
+  setAuth(tokens);
+  const session: ImpersonationSession = {
+    tenantId: tenant.tenantId,
+    tenantName: tenant.name,
+    startedAt: new Date().toISOString(),
+  };
+  localStorage.setItem(IMPERSONATION_KEY, JSON.stringify(session));
+}
+
+export function getImpersonation(): ImpersonationSession | null {
+  if (typeof window === 'undefined') return null;
+  const raw = localStorage.getItem(IMPERSONATION_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+export function stopImpersonation() {
+  clearAuth();
+  localStorage.removeItem(IMPERSONATION_KEY);
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -37,14 +97,6 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  // Demo mode: serve everything from the simulated local store (no network).
-  if (isDemoMode()) {
-    return demoRequest<T>(path, {
-      method: options.method,
-      body: typeof options.body === 'string' ? options.body : undefined,
-    });
-  }
-
   const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
@@ -90,8 +142,106 @@ export const api = {
 };
 
 export const authApi = {
-  login: (email: string, password: string) =>
-    api.post<AuthTokens>('/auth/login', { email, password }),
+  login: (identifier: string, password: string, mode: 'email' | 'username' = 'email') =>
+    api.post<AuthTokens>(
+      '/auth/login',
+      mode === 'username' ? { username: identifier, password } : { email: identifier, password },
+    ),
   register: (data: { email: string; password: string; firstName: string; lastName: string; tenantName: string }) =>
     api.post<AuthTokens>('/auth/register', data),
+};
+
+export interface CheckoutSession {
+  reference: string;
+  planId: string;
+  tenantId: string;
+  method: 'stripe' | 'paynow-ecocash' | 'paynow-hosted';
+  amountUsd: number;
+  status: 'pending' | 'paid' | 'failed' | 'cancelled';
+  redirectUrl?: string;
+  instructions?: string;
+  pollUrl?: string;
+  createdAt: string;
+}
+
+export const billingApi = {
+  trialStatus: () =>
+    api.get<{ plan: string; status: string; endsAt: string | null; daysRemaining: number }>('/billing/trial'),
+  stripeCheckout: (plan: string) =>
+    api.post<CheckoutSession>('/checkout/stripe', { plan }),
+  paynowHosted: (plan: string) =>
+    api.post<CheckoutSession>('/checkout/paynow/hosted', { plan }),
+  paynowEcocash: (plan: string, phone: string) =>
+    api.post<CheckoutSession>('/checkout/paynow/ecocash', { plan, phone }),
+  checkoutStatus: (reference: string) =>
+    api.get<{ reference: string; status: string; instructions?: string }>(`/checkout/status/${reference}`),
+};
+
+/* ---- Super admin platform API (uses the superior session token) ---- */
+
+export interface AdminTenant {
+  tenantId: string;
+  name: string;
+  ownerEmail: string;
+  ownerName?: string;
+  plan: string;
+  status: 'trialing' | 'active' | 'suspended';
+  createdAt: string;
+  lastLoginAt?: string | null;
+}
+
+export interface AdminOverview {
+  totalTenants: number;
+  trialing: number;
+  active: number;
+  suspended: number;
+  mrrUsd: number;
+  impersonationSessions: number;
+}
+
+export interface ImpersonationResponse extends AuthTokens {
+  impersonationId: string;
+  tenant: AdminTenant;
+}
+
+async function adminRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getSuperAdminToken();
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+  });
+  if (!res.ok) {
+    let message = `Request failed (${res.status})`;
+    try {
+      const body = await res.json();
+      if (body?.message) message = Array.isArray(body.message) ? body.message.join(', ') : body.message;
+    } catch {
+      // ignore parse errors
+    }
+    throw new ApiError(res.status, message);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json();
+}
+
+export const adminApi = {
+  overview: () => adminRequest<AdminOverview>('/admin/overview'),
+  tenants: () => adminRequest<AdminTenant[]>('/admin/tenants'),
+  impersonations: () =>
+    adminRequest<{ id: string; tenantId: string; tenantName: string; startedAt: string }[]>(
+      '/admin/impersonations',
+    ),
+  setTenantStatus: (tenantId: string, status: 'active' | 'suspended') =>
+    adminRequest<AdminTenant>(`/admin/tenants/${tenantId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+  impersonate: (tenantId: string) =>
+    adminRequest<ImpersonationResponse>(`/admin/tenants/${tenantId}/impersonate`, {
+      method: 'POST',
+    }),
 };

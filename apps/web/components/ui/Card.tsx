@@ -9,7 +9,7 @@ interface CardProps {
 export function Card({ children, className = '', hover = false }: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-line bg-card shadow-card backdrop-blur-xl transition-[box-shadow,transform,border-color] duration-200 ${
+      className={`rounded-xl border border-line bg-card shadow-card transition-[box-shadow,transform,border-color] duration-200 ${
         hover ? 'hover:-translate-y-0.5 hover:border-subtle/40 hover:shadow-card-hover' : ''
       } ${className}`}
     >

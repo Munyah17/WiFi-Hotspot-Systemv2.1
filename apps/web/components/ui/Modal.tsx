@@ -30,11 +30,11 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="fixed inset-0 animate-fade-in bg-background/70 backdrop-blur-md"
+        className="fixed inset-0 animate-fade-in bg-slate-950/40 backdrop-blur-sm"
         onClick={onClose}
       />
       <div className="flex min-h-screen items-center justify-center p-4">
-        <div className="relative w-full max-w-lg animate-scale-in rounded-2xl border border-line bg-card p-6 shadow-pop backdrop-blur-2xl">
+        <div className="relative w-full max-w-lg animate-scale-in rounded-xl border border-line bg-card p-6 shadow-pop">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="font-display text-base font-semibold tracking-tight text-foreground">{title}</h2>
             <button

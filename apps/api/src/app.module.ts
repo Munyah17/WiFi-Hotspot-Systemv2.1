@@ -9,6 +9,9 @@ import { PackagesModule } from './packages/packages.module';
 import { CustomersModule } from './customers/customers.module';
 import { PaymentsModule } from './payments/payments.module';
 import { VendorsModule } from './vendors/vendors.module';
+import { TrialsModule } from './trials/trials.module';
+import { CheckoutModule } from './checkout/checkout.module';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -23,6 +26,9 @@ import { VendorsModule } from './vendors/vendors.module';
     CustomersModule,
     PaymentsModule,
     VendorsModule,
+    TrialsModule,
+    CheckoutModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

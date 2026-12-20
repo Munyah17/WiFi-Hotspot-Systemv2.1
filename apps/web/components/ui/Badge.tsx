@@ -17,12 +17,12 @@ const dotColors: Record<string, string> = {
 
 export function Badge({ children, variant = 'default', dot = false }: BadgeProps) {
   const variants = {
-    success: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300',
-    warning: 'bg-amber-500/10 text-amber-700 ring-amber-500/25 dark:text-amber-300',
-    danger: 'bg-red-500/10 text-red-700 ring-red-500/25 dark:text-red-300',
-    info: 'bg-sky-500/10 text-sky-700 ring-sky-500/25 dark:text-sky-300',
-    default: 'bg-hover text-muted ring-line',
-    brand: 'bg-brand-500/10 text-brand-700 ring-brand-500/25 dark:text-brand-300',
+    success: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30',
+    warning: 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30',
+    danger: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30',
+    info: 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/30',
+    default: 'bg-raised text-muted ring-line',
+    brand: 'bg-brand-50 text-brand-700 ring-brand-600/20 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30',
   };
 
   return (

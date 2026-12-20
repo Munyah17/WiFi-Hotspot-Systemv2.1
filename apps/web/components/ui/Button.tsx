@@ -21,15 +21,13 @@ export function Button({
 
   const variants = {
     primary:
-      'bg-gradient-to-b from-brand-500 to-brand-600 text-white ' +
-      'shadow-[inset_0_1px_0_0_rgb(255_255_255/0.22),0_1px_2px_0_rgb(15_23_42/0.15),0_6px_20px_-6px_rgb(99_102_241/0.55)] ' +
-      'hover:from-brand-400 hover:to-brand-600 hover:shadow-[inset_0_1px_0_0_rgb(255_255_255/0.25),0_2px_4px_0_rgb(15_23_42/0.15),0_10px_28px_-6px_rgb(99_102_241/0.6)]',
+      'bg-brand-600 text-white shadow-sm hover:bg-brand-500 dark:bg-brand-500 dark:hover:bg-brand-400',
     secondary:
       'bg-foreground text-background shadow-sm hover:opacity-90',
     danger:
-      'bg-red-500/10 text-red-600 ring-1 ring-inset ring-red-500/25 hover:bg-red-500/20 hover:ring-red-500/40 dark:text-red-300',
+      'bg-red-50 text-red-600 ring-1 ring-inset ring-red-200 hover:bg-red-100 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30 dark:hover:bg-red-500/20',
     outline:
-      'border border-line bg-card text-foreground shadow-sm backdrop-blur-md hover:bg-raised hover:border-subtle/50',
+      'border border-line bg-card text-foreground shadow-sm hover:bg-raised hover:border-subtle/50',
     ghost: 'text-muted hover:bg-hover hover:text-foreground',
   };
 

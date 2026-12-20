@@ -14,20 +14,25 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Zap,
+  Wifi,
   Search,
   Bell,
   Menu,
   X,
-  FlaskConical,
 } from 'lucide-react';
-import { clearAuth, getStoredUser, getToken } from '@/lib/api';
+import {
+  clearAuth,
+  getImpersonation,
+  getStoredUser,
+  getToken,
+  stopImpersonation,
+  type ImpersonationSession,
+} from '@/lib/api';
 import type { User } from '@/lib/types';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { DemoToolbar } from '@/components/demo/DemoToolbar';
 import { canAccessPath, normalizeRole, ROLE_BADGE_VARIANT, ROLE_LABEL, type Role } from '@/lib/roles';
 import { Badge } from '@/components/ui/Badge';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, ShieldCheck } from 'lucide-react';
 
 const navSections = [
   {
@@ -58,10 +63,6 @@ const navSections = [
       { href: '/dashboard/settings', label: 'Settings', icon: Settings },
     ],
   },
-  {
-    label: 'Lab',
-    items: [{ href: '/demo', label: 'Demo Console', icon: FlaskConical }],
-  },
 ];
 
 function NavContent({
@@ -78,10 +79,10 @@ function NavContent({
     .filter(s => s.items.length > 0);
 
   return (
-    <nav className="mt-3 flex-1 space-y-5 overflow-y-auto px-3">
+    <nav className="mt-2 flex-1 space-y-6 overflow-y-auto px-3 pb-4">
       {sections.map((section) => (
         <div key={section.label}>
-          <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-subtle">
+          <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-subtle">
             {section.label}
           </p>
           <div className="space-y-0.5">
@@ -96,27 +97,21 @@ function NavContent({
                   key={item.href}
                   href={item.href}
                   onClick={onNavigate}
-                  className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium transition-all duration-150 ${
+                  className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors duration-150 ${
                     active
-                      ? 'bg-brand-500/15 text-foreground ring-1 ring-inset ring-brand-500/25'
+                      ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
                       : 'text-muted hover:bg-hover hover:text-foreground'
                   }`}
                 >
-                  {active && (
-                    <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-gradient-to-b from-brand-400 to-violet-500 shadow-glow-sm" />
-                  )}
                   <Icon
                     size={17}
                     className={
                       active
-                        ? 'text-brand-500 dark:text-brand-300'
+                        ? 'text-brand-600 dark:text-brand-300'
                         : 'text-subtle transition-colors group-hover:text-muted'
                     }
                   />
                   {item.label}
-                  {active && (
-                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-brand-500 animate-pulse-dot" />
-                  )}
                 </a>
               );
             })}
@@ -130,9 +125,8 @@ function NavContent({
 function SidebarBrand() {
   return (
     <div className="flex h-16 items-center gap-2.5 px-5">
-      <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 via-brand-600 to-violet-600 shadow-glow-sm">
-        <span className="absolute inset-0 rounded-xl shadow-inner-hi" />
-        <Zap size={17} className="text-white" fill="currentColor" />
+      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 shadow-sm">
+        <Wifi size={17} className="text-white" />
       </div>
       <div className="flex flex-col">
         <span className="font-display text-[15px] font-semibold leading-tight tracking-tight text-foreground">
@@ -152,6 +146,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authorized, setAuthorized] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [impersonating, setImpersonating] = useState<ImpersonationSession | null>(null);
 
   useEffect(() => {
     if (!getToken()) {
@@ -159,6 +154,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       return;
     }
     setUser(getStoredUser());
+    setImpersonating(getImpersonation());
     setAuthorized(true);
   }, [router]);
 
@@ -177,15 +173,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     clearAuth();
+    stopImpersonation();
     router.push('/login');
+  };
+
+  const exitSuperiorSession = () => {
+    stopImpersonation();
+    router.push('/admin');
   };
 
   if (!authorized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-violet-600 shadow-glow">
-            <Zap size={22} className="text-white" fill="currentColor" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 shadow-sm">
+            <Wifi size={22} className="text-white" />
           </div>
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
         </div>
@@ -200,12 +202,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line/70 bg-sidebar backdrop-blur-2xl lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-sidebar lg:flex">
         <SidebarBrand />
         <NavContent pathname={pathname} role={role} />
-        <div className="border-t border-line/70 p-3">
-          <div className="flex items-center gap-3 rounded-xl bg-raised/50 px-2.5 py-2.5 ring-1 ring-inset ring-line/50">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-600 text-xs font-semibold text-white shadow-glow-sm">
+        <div className="border-t border-line p-3">
+          <div className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-hover">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -231,10 +233,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       {navOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
-            className="absolute inset-0 animate-fade-in bg-background/70 backdrop-blur-md"
+            className="absolute inset-0 animate-fade-in bg-slate-950/40 backdrop-blur-sm"
             onClick={() => setNavOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-64 animate-slide-in-left flex-col border-r border-line bg-sidebar backdrop-blur-2xl">
+          <aside className="absolute inset-y-0 left-0 flex w-64 animate-slide-in-left flex-col border-r border-line bg-sidebar">
             <div className="flex items-center justify-between pr-3">
               <SidebarBrand />
               <button
@@ -252,7 +254,26 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Main column */}
       <div className="flex min-h-screen flex-1 flex-col lg:ml-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line/60 bg-background/70 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        {impersonating && (
+          <div className="sticky top-0 z-40 flex items-center justify-center gap-3 border-b border-amber-300/60 bg-amber-50 px-4 py-2 text-[12.5px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <ShieldCheck size={14} className="shrink-0" />
+            <span>
+              <span className="font-semibold">Superior session</span> — viewing{' '}
+              <span className="font-semibold">{impersonating.tenantName}</span> as tenant
+            </span>
+            <button
+              onClick={exitSuperiorSession}
+              className="ml-2 inline-flex items-center gap-1 rounded-md border border-amber-300 bg-card px-2.5 py-1 text-[11.5px] font-medium text-amber-800 shadow-sm transition-colors hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20"
+            >
+              Exit to Super Admin
+            </button>
+          </div>
+        )}
+        <header
+          className={`sticky z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-background/80 px-4 backdrop-blur-sm sm:px-6 lg:px-8 ${
+            impersonating ? 'top-9' : 'top-0'
+          }`}
+        >
           <div className="flex items-center gap-2">
             <button
               onClick={() => setNavOpen(true)}
@@ -280,10 +301,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
             <button
               aria-label="Notifications"
-              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-muted shadow-sm backdrop-blur-md transition-colors hover:bg-raised hover:text-foreground"
+              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-muted shadow-sm transition-colors hover:bg-raised hover:text-foreground"
             >
               <Bell size={16} />
-              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-500 animate-pulse-dot" />
+              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand-500" />
             </button>
           </div>
         </header>
@@ -293,8 +314,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             children
           ) : (
             <div className="flex min-h-[60vh] items-center justify-center">
-              <div className="flex max-w-sm flex-col items-center rounded-2xl border border-line bg-card p-8 text-center shadow-card backdrop-blur-xl">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 ring-1 ring-inset ring-amber-500/25 dark:text-amber-300">
+              <div className="flex max-w-sm flex-col items-center rounded-xl border border-line bg-card p-8 text-center shadow-card">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-500 ring-1 ring-inset ring-amber-600/15 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">
                   <ShieldAlert size={22} />
                 </div>
                 <h2 className="font-display text-lg font-semibold tracking-tight text-foreground">
@@ -309,9 +330,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           )}
         </main>
       </div>
-
-      {/* Floating demo controls (visible only in demo mode) */}
-      <DemoToolbar />
     </div>
   );
 }

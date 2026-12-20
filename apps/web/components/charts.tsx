@@ -24,7 +24,7 @@ interface AreaChartProps {
   formatValue?: (v: number) => string;
 }
 
-export function AreaChart({ data, height = 200, color = '#4f46e5', formatValue }: AreaChartProps) {
+export function AreaChart({ data, height = 200, color = '#0ea5e9', formatValue }: AreaChartProps) {
   const width = 600;
   const padding = { top: 12, right: 8, bottom: 24, left: 8 };
   const innerW = width - padding.left - padding.right;
@@ -122,7 +122,7 @@ export function BarChart({ data, height = 200, formatValue }: BarChartProps) {
           const h = (d.value / max) * innerH;
           const x = padding.left + gap * i + (gap - barW) / 2;
           const y = padding.top + innerH - h;
-          const color = d.color || '#4f46e5';
+          const color = d.color || '#0ea5e9';
           return (
             <g key={i}>
               <rect
