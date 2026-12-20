@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Delete, UseGuards } from '@nestjs/common';
 import { PackagesService } from './packages.service';
 import { CreatePackageDto } from './dto/create-package.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
@@ -22,6 +22,11 @@ export class PackagesController {
   @Post()
   create(@Body() dto: CreatePackageDto, @CurrentUser() user: any) {
     return this.packagesService.create(dto, user.tenantId);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: any, @CurrentUser() user: any) {
+    return this.packagesService.update(id, dto, user.tenantId);
   }
 
   @Delete(':id')

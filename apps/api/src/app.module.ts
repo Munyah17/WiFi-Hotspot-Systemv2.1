@@ -12,6 +12,7 @@ import { VendorsModule } from './vendors/vendors.module';
 import { TrialsModule } from './trials/trials.module';
 import { CheckoutModule } from './checkout/checkout.module';
 import { AdminModule } from './admin/admin.module';
+import { TopupsModule } from './topups/topups.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { AdminModule } from './admin/admin.module';
     TrialsModule,
     CheckoutModule,
     AdminModule,
+    TopupsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

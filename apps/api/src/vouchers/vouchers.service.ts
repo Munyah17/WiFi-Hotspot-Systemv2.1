@@ -1,13 +1,27 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateVoucherDto } from './dto/create-voucher.dto';
 import { mockVouchers, mockPackages } from '../common/mock-data';
+import { DevicesService } from '../devices/devices.service';
 
 @Injectable()
 export class VouchersService {
+  constructor(private readonly devicesService: DevicesService) {}
+
   private vouchers = [...mockVouchers];
 
   async findAll(tenantId: string, filters?: any) {
     return this.vouchers;
+  }
+
+  platformStats() {
+    const byStatus: Record<string, number> = {};
+    for (const v of this.vouchers) byStatus[v.status] = (byStatus[v.status] ?? 0) + 1;
+    return { total: this.vouchers.length, active: byStatus.active ?? 0, used: byStatus.used ?? 0, revoked: byStatus.revoked ?? 0 };
+  }
+
+  tenantStats(tenantId: string) {
+    const owned = this.vouchers.filter((v) => (v as { tenantId?: string }).tenantId === tenantId);
+    return { vouchers: owned.length, active: owned.filter((v) => v.status === 'active').length };
   }
 
   async findOne(id: string, tenantId: string) {
@@ -34,7 +48,35 @@ export class VouchersService {
       tenantId,
     };
     this.vouchers.push(voucher);
+
+    // Write the voucher onto the target routers' hotspot user tables.
+    // Vouchers without deviceIds stay console-only (printable scratch cards).
+    if (dto.deviceIds?.length) {
+      (voucher as any).provisions = await this.provisionDevices(
+        voucher, dto.deviceIds, tenantId,
+      );
+    }
     return voucher;
+  }
+
+  /** Push a stored voucher onto routers — returns per-device results. */
+  async provisionDevices(voucher: any, deviceIds: string[], tenantId: string) {
+    const pkg = mockPackages.find((p) => p.id === voucher.packageId);
+    const payload = {
+      code: voucher.code,
+      username: voucher.username,
+      password: voucher.password,
+      packageId: voucher.packageId,
+      dataLimitMb: (pkg as { dataLimitMb?: number } | undefined)?.dataLimitMb,
+      timeLimitMinutes: pkg?.durationMinutes,
+      maxDevices: voucher.maxDevices,
+    };
+    const provisions = [] as { deviceId: string; deviceName?: string; ok: boolean; error?: string }[];
+    for (const deviceId of deviceIds) {
+      provisions.push(await this.devicesService.provisionVoucher(deviceId, tenantId, payload));
+    }
+    voucher.provisions = provisions;
+    return provisions;
   }
 
   async bulkCreate(dto: CreateVoucherDto & { quantity: number }, tenantId: string) {
@@ -43,6 +85,12 @@ export class VouchersService {
       vouchers.push(await this.create(dto, tenantId));
     }
     return vouchers;
+  }
+
+  /** Provision an existing voucher onto additional routers. */
+  async provision(id: string, tenantId: string, deviceIds: string[]) {
+    const voucher = await this.findOne(id, tenantId);
+    return { voucherId: id, provisions: await this.provisionDevices(voucher, deviceIds, tenantId) };
   }
 
   async activate(idOrCode: string, tenantId: string) {

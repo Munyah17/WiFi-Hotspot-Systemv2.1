@@ -5,6 +5,8 @@ import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
+import { Modal } from '@/components/ui/Modal';
+import { DetailList, DetailRow } from '@/components/ui/DetailRow';
 import { api, ApiError } from '@/lib/api';
 import { canWrite, getRole } from '@/lib/roles';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -17,6 +19,7 @@ export default function PaymentsPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [viewing, setViewing] = useState<Payment | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -121,7 +124,7 @@ export default function PaymentsPage() {
                   <TableCell>{new Date(payment.createdAt).toLocaleString()}</TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="sm">View</Button>
+                      <Button variant="outline" size="sm" onClick={() => setViewing(payment)}>View</Button>
                       {writable && payment.status === 'pending' && (
                         <Button variant="primary" size="sm" onClick={() => handleConfirm(payment.id)}>Confirm</Button>
                       )}
@@ -134,6 +137,19 @@ export default function PaymentsPage() {
           )}
         </CardContent>
       </Card>
+
+      <Modal isOpen={!!viewing} onClose={() => setViewing(null)} title="Payment Detail">
+        {viewing && (
+          <DetailList>
+            <DetailRow label="Transaction"><span className="font-mono">{viewing.transactionId || 'N/A'}</span></DetailRow>
+            <DetailRow label="Customer">{getCustomerName(viewing.customerId)}</DetailRow>
+            <DetailRow label="Amount">${viewing.amount.toFixed(2)} {viewing.currency}</DetailRow>
+            <DetailRow label="Method">{getMethodBadge(viewing.paymentMethod)}</DetailRow>
+            <DetailRow label="Status">{getStatusBadge(viewing.status)}</DetailRow>
+            <DetailRow label="Date">{new Date(viewing.createdAt).toLocaleString()}</DetailRow>
+          </DetailList>
+        )}
+      </Modal>
     </div>
   );
 }

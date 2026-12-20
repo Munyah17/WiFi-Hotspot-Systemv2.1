@@ -41,6 +41,7 @@ export interface TrialStatus {
 export class TrialsService {
   private tenants = new Map<string, TenantBilling>();
   private trialedDevices = new Map<string, { firstTenantId: string; firstSeenAt: string }>();
+  private blockedTrialClaims = 0;
 
   startTrial(tenantId: string) {
     const started = new Date();
@@ -106,6 +107,7 @@ export class TrialsService {
     if (status.status !== 'trialing') return;
 
     if (this.trialedDevices.has(fingerprint)) {
+      this.blockedTrialClaims++;
       throw new ForbiddenException(
         'This router has already been used on a free trial and cannot be ' +
           'enrolled on another trial. Upgrade to a paid plan to continue.',
@@ -119,5 +121,27 @@ export class TrialsService {
 
   hasDeviceTrialed(fingerprint: string) {
     return this.trialedDevices.has(fingerprint);
+  }
+
+  /** Cross-tenant trial + abuse-shield figures for the Super Admin console. */
+  platformStats() {
+    const trials = [...this.tenants.values()]
+      .filter((b) => b.plan === 'trial' && b.trialEndsAt)
+      .map((b) => {
+        const msLeft = new Date(b.trialEndsAt!).getTime() - Date.now();
+        return {
+          tenantId: b.tenantId,
+          endsAt: b.trialEndsAt!,
+          daysRemaining: Math.max(0, Math.ceil(msLeft / 86400000)),
+          expired: msLeft <= 0,
+        };
+      })
+      .sort((a, b) => a.daysRemaining - b.daysRemaining);
+    return {
+      activeTrials: trials.filter((t) => !t.expired).length,
+      trials,
+      registeredDevices: this.trialedDevices.size,
+      blockedClaims: this.blockedTrialClaims,
+    };
   }
 }

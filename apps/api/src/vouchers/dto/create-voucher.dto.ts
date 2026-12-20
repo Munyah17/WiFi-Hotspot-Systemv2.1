@@ -27,4 +27,8 @@ export class CreateVoucherDto {
   @IsOptional()
   @IsNumber()
   maxDevices?: number;
+
+  /** Routers to write this voucher onto immediately (hotspot user table). */
+  @IsOptional()
+  deviceIds?: string[];
 }

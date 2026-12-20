@@ -2,9 +2,24 @@ export interface DeviceCredentials {
   username: string;
   password: string;
   ipAddress?: string;
+  /** TCP port override (defaults are vendor-specific). */
+  port?: number;
+  /** Force HTTPS on local devices (default true for cloud, false for local). */
+  useHttps?: boolean;
   apiKey?: string;
   clientId?: string;
   clientSecret?: string;
+  /** Cloud-hosted controllers: base URL or region host. */
+  baseUrl?: string;
+  /** TP-Link Omada cloud controller ID. */
+  omadacId?: string;
+  /** Cloud site/tenant identifier (Omada siteId, Ruijie groupId). */
+  siteId?: string;
+  /** Ruijie Cloud app credentials. */
+  appId?: string;
+  appSecret?: string;
+  /** Cloud-keyed device identifier (Ruijie SN, Omada device MAC). */
+  deviceSn?: string;
 }
 
 export interface DeviceStatus {
@@ -36,6 +51,20 @@ export interface HotspotUser {
   dataLimitMb?: number;
   timeLimitMinutes?: number;
   maxDevices?: number;
+  /** Bind this login to a client MAC — the basis of voucher-free access. */
+  macAddress?: string;
+  /** Per-user rate cap in Kbps (applied both directions). */
+  rateLimitKbps?: number;
+  /** RouterOS user profile name (rate caps live on profiles, not users). */
+  profileName?: string;
+}
+
+/** A voucher-free access grant applied directly to a client MAC. */
+export interface AccessGrant {
+  dataLimitMb?: number;
+  rateLimitKbps?: number;
+  /** Wall-clock duration of the grant, in days (fractions allowed). */
+  durationDays?: number;
 }
 
 export interface Voucher {
@@ -109,6 +138,10 @@ export interface DeviceAdapter {
   createVoucher(voucher: Voucher): Promise<string>;
   activateVoucher(code: string): Promise<void>;
   revokeVoucher(code: string): Promise<void>;
+
+  // MAC-based access — voucher-free entitlements bound to client hardware.
+  grantAccess(macAddress: string, grant: AccessGrant): Promise<void>;
+  revokeAccess(macAddress: string): Promise<void>;
 
   // Network Management
   reboot(): Promise<void>;

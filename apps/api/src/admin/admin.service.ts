@@ -2,7 +2,11 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
-import type { PlanId } from '../trials/trials.service';
+import { TrialsService, type PlanId } from '../trials/trials.service';
+import { DevicesService } from '../devices/devices.service';
+import { PaymentsService } from '../payments/payments.service';
+import { VouchersService } from '../vouchers/vouchers.service';
+import { CustomersService } from '../customers/customers.service';
 
 /**
  * Super Admin platform directory.
@@ -45,9 +49,16 @@ export class AdminService {
   private impersonations: ImpersonationRecord[] = [];
   private superAdminPasswordHash: string | null = null;
 
+  private readonly startedAt = Date.now();
+
   constructor(
     private jwtService: JwtService,
     private configService: ConfigService,
+    private trialsService: TrialsService,
+    private devicesService: DevicesService,
+    private paymentsService: PaymentsService,
+    private vouchersService: VouchersService,
+    private customersService: CustomersService,
   ) {
     this.seed();
   }
@@ -143,16 +154,100 @@ export class AdminService {
     const tenants = this.listTenants();
     const count = (s: TenantRecord['status']) => tenants.filter(t => t.status === s).length;
     const monthly: Partial<Record<PlanId, number>> = { basic: 10, business: 20, enterprise: 50 };
-    const mrr = tenants
-      .filter(t => t.status !== 'suspended')
-      .reduce((sum, t) => sum + (monthly[t.plan] ?? 0), 0);
+    const paying = tenants.filter(t => t.status === 'active' && t.plan !== 'trial');
+    const mrr = paying.reduce((sum, t) => sum + (monthly[t.plan] ?? 0), 0);
+
+    const planDistribution: Record<string, number> = {};
+    for (const t of tenants) planDistribution[t.plan] = (planDistribution[t.plan] ?? 0) + 1;
+
+    const week = Date.now() - 7 * 86400000;
+    const trials = this.trialsService.platformStats();
+
     return {
       totalTenants: tenants.length,
       trialing: count('trialing'),
       active: count('active'),
       suspended: count('suspended'),
       mrrUsd: mrr,
+      lifetimeTenants: tenants.filter(t => t.plan === 'lifetime').length,
+      signups7d: tenants.filter(t => new Date(t.createdAt).getTime() > week).length,
+      planDistribution,
       impersonationSessions: this.impersonations.length,
+      platform: {
+        devices: this.devicesService.platformStats(),
+        payments: this.paymentsService.platformStats(),
+        vouchers: this.vouchersService.platformStats(),
+        customers: this.customersService.platformStats(),
+        trials,
+      },
+    };
+  }
+
+  /** Live trials feed — expiring soon first. Falls back to directory
+   *  createdAt+14d for trialing tenants without a billing record. */
+  trials() {
+    const TRIAL_DAYS = 14;
+    const stats = this.trialsService.platformStats();
+    const seen = new Set(stats.trials.map((t) => t.tenantId));
+
+    const fromBilling = stats.trials.map((t) => {
+      const tenant = this.tenants.get(t.tenantId);
+      return { ...t, tenantName: tenant?.name ?? t.tenantId, ownerEmail: tenant?.ownerEmail ?? '' };
+    });
+
+    const fromDirectory = this.listTenants()
+      .filter((t) => t.status === 'trialing' && !seen.has(t.tenantId))
+      .map((t) => {
+        const endsAt = new Date(new Date(t.createdAt).getTime() + TRIAL_DAYS * 86400000).toISOString();
+        const msLeft = new Date(endsAt).getTime() - Date.now();
+        return {
+          tenantId: t.tenantId,
+          endsAt,
+          daysRemaining: Math.max(0, Math.ceil(msLeft / 86400000)),
+          expired: msLeft <= 0,
+          tenantName: t.name,
+          ownerEmail: t.ownerEmail,
+        };
+      });
+
+    return [...fromBilling, ...fromDirectory].sort((a, b) => a.daysRemaining - b.daysRemaining);
+  }
+
+  /**
+   * Platform health for the ops console — which integrations are actually
+   * configured, storage mode, uptime. Never exposes secret values, only
+   * whether they are set.
+   */
+  health() {
+    const cfg = (k: string) => !!this.configService.get<string>(k);
+    return {
+      uptimeSeconds: Math.floor((Date.now() - this.startedAt) / 1000),
+      storage: 'in-memory',
+      integrations: {
+        stripe: cfg('STRIPE_SECRET_KEY'),
+        stripeWebhook: cfg('STRIPE_WEBHOOK_SECRET'),
+        paynow: cfg('PAYNOW_INTEGRATION_ID') && cfg('PAYNOW_INTEGRATION_KEY'),
+        supabase: cfg('SUPABASE_URL'),
+      },
+      apiPublicUrl: this.configService.get<string>('API_PUBLIC_URL') ?? null,
+      corsOrigin: this.configService.get<string>('CORS_ORIGIN') ?? null,
+      impersonationSessions: this.impersonations.length,
+    };
+  }
+
+  /** Per-tenant operational detail for the support view. */
+  tenantDetail(tenantId: string) {
+    const tenant = this.getTenant(tenantId);
+    return {
+      tenant,
+      billing: this.trialsService.getStatus(tenantId),
+      stats: {
+        ...this.devicesService.tenantStats(tenantId),
+        ...this.paymentsService.tenantStats(tenantId),
+        ...this.vouchersService.tenantStats(tenantId),
+        ...this.customersService.tenantStats(tenantId),
+      },
+      impersonations: this.impersonations.filter((i) => i.tenantId === tenantId).length,
     };
   }
 

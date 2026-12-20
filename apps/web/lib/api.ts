@@ -196,7 +196,55 @@ export interface AdminOverview {
   active: number;
   suspended: number;
   mrrUsd: number;
+  lifetimeTenants: number;
+  signups7d: number;
+  planDistribution: Record<string, number>;
   impersonationSessions: number;
+  platform: {
+    devices: { total: number; online: number; offline: number; degraded: number };
+    payments: { total: number; last30d: number; volume30dUsd: number };
+    vouchers: { total: number; active: number; used: number; revoked: number };
+    customers: { total: number };
+    trials: {
+      activeTrials: number;
+      registeredDevices: number;
+      blockedClaims: number;
+      trials: AdminTrial[];
+    };
+  };
+}
+
+export interface AdminTrial {
+  tenantId: string;
+  endsAt: string;
+  daysRemaining: number;
+  expired: boolean;
+  tenantName?: string;
+  ownerEmail?: string;
+}
+
+export interface AdminHealth {
+  uptimeSeconds: number;
+  storage: string;
+  integrations: {
+    stripe: boolean;
+    stripeWebhook: boolean;
+    paynow: boolean;
+    supabase: boolean;
+  };
+  apiPublicUrl: string | null;
+  corsOrigin: string | null;
+  impersonationSessions: number;
+}
+
+export interface AdminTenantDetail {
+  tenant: AdminTenant;
+  billing: { plan: string; status: string; endsAt: string | null; daysRemaining: number };
+  stats: {
+    devices: number; online: number; payments: number; volumeUsd: number;
+    vouchers: number; active: number; customers: number;
+  };
+  impersonations: number;
 }
 
 export interface ImpersonationResponse extends AuthTokens {
@@ -244,4 +292,8 @@ export const adminApi = {
     adminRequest<ImpersonationResponse>(`/admin/tenants/${tenantId}/impersonate`, {
       method: 'POST',
     }),
+  health: () => adminRequest<AdminHealth>('/admin/health'),
+  trials: () => adminRequest<AdminTrial[]>('/admin/trials'),
+  tenantDetail: (tenantId: string) =>
+    adminRequest<AdminTenantDetail>(`/admin/tenants/${tenantId}/detail`),
 };

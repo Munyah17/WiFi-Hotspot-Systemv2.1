@@ -9,6 +9,14 @@ export class CustomersService {
     return this.customers;
   }
 
+  platformStats() {
+    return { total: this.customers.length };
+  }
+
+  tenantStats(tenantId: string) {
+    return { customers: this.customers.filter((c) => (c as { tenantId?: string }).tenantId === tenantId).length };
+  }
+
   async findOne(id: string, tenantId: string) {
     const customer = this.customers.find(c => c.id === id);
     if (!customer) throw new NotFoundException('Customer not found');

@@ -72,6 +72,29 @@ export interface Customer {
   lastPurchaseAt?: string | null;
 }
 
+/** A client device registered to a customer — identified forever by MAC. */
+export interface CustomerDevice {
+  id: string;
+  customerId: string;
+  macAddress: string;
+  label?: string;
+  createdAt: string;
+}
+
+/** A voucher-free access grant pushed to routers for a customer device. */
+export interface Entitlement {
+  id: string;
+  customerDeviceId: string;
+  customerId: string;
+  dataLimitMb?: number;
+  rateLimitKbps?: number;
+  durationDays?: number;
+  grantedAt: string;
+  expiresAt?: string;
+  status: 'active' | 'expired' | 'revoked';
+  pushes: { deviceId: string; deviceName?: string; ok: boolean; error?: string }[];
+}
+
 export interface Payment {
   id: string;
   customerId: string;

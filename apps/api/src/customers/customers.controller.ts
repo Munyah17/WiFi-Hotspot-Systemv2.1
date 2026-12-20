@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Delete, UseGuards } from '@nestjs/common';
 import { CustomersService } from './customers.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -21,6 +21,11 @@ export class CustomersController {
   @Post()
   create(@Body() dto: any, @CurrentUser() user: any) {
     return this.customersService.create(dto, user.tenantId);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: any, @CurrentUser() user: any) {
+    return this.customersService.update(id, dto, user.tenantId);
   }
 
   @Delete(':id')

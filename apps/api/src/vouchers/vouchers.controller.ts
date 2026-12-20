@@ -30,6 +30,15 @@ export class VouchersController {
     return this.vouchersService.bulkCreate(dto, user.tenantId);
   }
 
+  @Post(':id/provision')
+  provision(
+    @Param('id') id: string,
+    @Body() dto: { deviceIds: string[] },
+    @CurrentUser() user: any,
+  ) {
+    return this.vouchersService.provision(id, user.tenantId, dto.deviceIds ?? []);
+  }
+
   @Post(':id/activate')
   activate(@Param('id') id: string, @CurrentUser() user: any) {
     return this.vouchersService.activate(id, user.tenantId);

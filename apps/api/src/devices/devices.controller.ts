@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, Delete, UseGuards } from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { CreateDeviceDto } from './dto/create-device.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
@@ -24,6 +24,11 @@ export class DevicesController {
     return this.devicesService.create(dto, user.tenantId);
   }
 
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: any, @CurrentUser() user: any) {
+    return this.devicesService.update(id, dto, user.tenantId);
+  }
+
   @Delete(':id')
   remove(@Param('id') id: string, @CurrentUser() user: any) {
     return this.devicesService.remove(id, user.tenantId);
@@ -37,6 +42,11 @@ export class DevicesController {
   @Get(':id/metrics')
   getMetrics(@Param('id') id: string, @CurrentUser() user: any) {
     return this.devicesService.getMetrics(id, user.tenantId);
+  }
+
+  @Get(':id/clients')
+  getClients(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.devicesService.getClients(id, user.tenantId);
   }
 
   @Post(':id/reboot')

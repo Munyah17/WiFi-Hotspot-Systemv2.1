@@ -9,6 +9,27 @@ export class PaymentsService {
     return this.payments;
   }
 
+  /** Cross-tenant revenue figures for the Super Admin platform console. */
+  platformStats() {
+    const cutoff = Date.now() - 30 * 86400000;
+    const recent = this.payments.filter((p) => new Date(p.createdAt).getTime() > cutoff);
+    return {
+      total: this.payments.length,
+      last30d: recent.length,
+      volume30dUsd: recent
+        .filter((p) => p.status === 'completed')
+        .reduce((s, p) => s + p.amount, 0),
+    };
+  }
+
+  tenantStats(tenantId: string) {
+    const owned = this.payments.filter((p) => (p as { tenantId?: string }).tenantId === tenantId);
+    return {
+      payments: owned.length,
+      volumeUsd: owned.filter((p) => p.status === 'completed').reduce((s, p) => s + p.amount, 0),
+    };
+  }
+
   async findOne(id: string, tenantId: string) {
     const payment = this.payments.find(p => p.id === id);
     if (!payment) throw new NotFoundException('Payment not found');

@@ -17,8 +17,8 @@ export function Table({ children, className = '' }: TableProps) {
 
 export function TableHeader({ children }: { children: ReactNode }) {
   return (
-    <thead>
-      <tr className="border-b border-line/70 bg-raised/40">{children}</tr>
+    <thead className="[&>tr]:border-b [&>tr]:border-line/70 [&>tr]:bg-raised/40 [&>tr:hover]:bg-raised/40">
+      {children}
     </thead>
   );
 }

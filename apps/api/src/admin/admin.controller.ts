@@ -18,9 +18,24 @@ export class AdminController {
     return this.adminService.listTenants();
   }
 
+  @Get('health')
+  health() {
+    return this.adminService.health();
+  }
+
+  @Get('trials')
+  trials() {
+    return this.adminService.trials();
+  }
+
   @Get('tenants/:tenantId')
   tenant(@Param('tenantId') tenantId: string) {
     return this.adminService.getTenant(tenantId);
+  }
+
+  @Get('tenants/:tenantId/detail')
+  tenantDetail(@Param('tenantId') tenantId: string) {
+    return this.adminService.tenantDetail(tenantId);
   }
 
   @Patch('tenants/:tenantId/status')

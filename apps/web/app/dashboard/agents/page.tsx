@@ -7,18 +7,23 @@ import { Badge } from '@/components/ui/Badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { DetailList, DetailRow } from '@/components/ui/DetailRow';
 import { mockAgents } from '@/lib/mock-data';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Plus } from 'lucide-react';
 
+type Agent = (typeof mockAgents)[number];
+
+const emptyForm = { name: '', phone: '', commissionRate: 10 };
+
 export default function AgentsPage() {
   const [agents, setAgents] = useState(mockAgents);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    commissionRate: 10,
-  });
+  const [viewing, setViewing] = useState<Agent | null>(null);
+  const [editing, setEditing] = useState<Agent | null>(null);
+  const [deleting, setDeleting] = useState<Agent | null>(null);
+  const [formData, setFormData] = useState(emptyForm);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +35,20 @@ export default function AgentsPage() {
     };
     setAgents([...agents, newAgent]);
     setIsModalOpen(false);
-    setFormData({ name: '', phone: '', commissionRate: 10 });
+    setFormData(emptyForm);
+  };
+
+  const openEdit = (agent: Agent) => {
+    setFormData({ name: agent.name, phone: agent.phone, commissionRate: agent.commissionRate });
+    setEditing(agent);
+  };
+
+  const handleEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    setAgents(agents.map((a) => (a.id === editing.id ? { ...a, ...formData } : a)));
+    setEditing(null);
+    setFormData(emptyForm);
   };
 
   const getStatusBadge = (status: string) => {
@@ -40,6 +58,31 @@ export default function AgentsPage() {
       default: return <Badge variant="default">Unknown</Badge>;
     }
   };
+
+  const formFields = (
+    <>
+      <Input
+        label="Agent Name"
+        value={formData.name}
+        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+        required
+      />
+      <Input
+        label="Phone"
+        value={formData.phone}
+        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+        required
+      />
+      <Input
+        label="Commission Rate (%)"
+        type="number"
+        value={formData.commissionRate}
+        onChange={(e) => setFormData({ ...formData, commissionRate: parseFloat(e.target.value) })}
+        min="0"
+        max="100"
+      />
+    </>
+  );
 
   return (
     <div>
@@ -76,9 +119,9 @@ export default function AgentsPage() {
                   <TableCell>{getStatusBadge(agent.status)}</TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="sm">View</Button>
-                      <Button variant="outline" size="sm">Edit</Button>
-                      <Button variant="danger" size="sm">Delete</Button>
+                      <Button variant="outline" size="sm" onClick={() => setViewing(agent)}>View</Button>
+                      <Button variant="outline" size="sm" onClick={() => openEdit(agent)}>Edit</Button>
+                      <Button variant="danger" size="sm" onClick={() => setDeleting(agent)}>Delete</Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -90,32 +133,44 @@ export default function AgentsPage() {
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Add Agent">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Agent Name"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            required
-          />
-          <Input
-            label="Phone"
-            value={formData.phone}
-            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            required
-          />
-          <Input
-            label="Commission Rate (%)"
-            type="number"
-            value={formData.commissionRate}
-            onChange={(e) => setFormData({ ...formData, commissionRate: parseFloat(e.target.value) })}
-            min="0"
-            max="100"
-          />
+          {formFields}
           <div className="flex justify-end space-x-2">
             <Button variant="outline" type="button" onClick={() => setIsModalOpen(false)}>Cancel</Button>
             <Button type="submit">Add Agent</Button>
           </div>
         </form>
       </Modal>
+
+      <Modal isOpen={!!viewing} onClose={() => setViewing(null)} title={viewing?.name || 'Agent'}>
+        {viewing && (
+          <DetailList>
+            <DetailRow label="Phone">{viewing.phone}</DetailRow>
+            <DetailRow label="Commission">{viewing.commissionRate}%</DetailRow>
+            <DetailRow label="Balance">${viewing.balance.toFixed(2)}</DetailRow>
+            <DetailRow label="Status">{getStatusBadge(viewing.status)}</DetailRow>
+          </DetailList>
+        )}
+      </Modal>
+
+      <Modal isOpen={!!editing} onClose={() => setEditing(null)} title={`Edit ${editing?.name || 'Agent'}`}>
+        <form onSubmit={handleEdit} className="space-y-4">
+          {formFields}
+          <div className="flex justify-end space-x-2">
+            <Button variant="outline" type="button" onClick={() => setEditing(null)}>Cancel</Button>
+            <Button type="submit">Save Changes</Button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmModal
+        open={!!deleting}
+        title="Delete Agent"
+        message={`Delete ${deleting?.name}? Their outstanding balance of $${deleting?.balance.toFixed(2)} will be forfeited.`}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => {
+          if (deleting) setAgents(agents.filter((a) => a.id !== deleting.id));
+        }}
+      />
     </div>
   );
 }
