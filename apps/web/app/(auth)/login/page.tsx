@@ -7,8 +7,8 @@ import { Wifi, Mail, Lock, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('admin@hotspotcloud.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -82,9 +82,17 @@ export default function LoginPage() {
               </div>
             </div>
             <div>
-              <label htmlFor="password" className="block text-[13px] font-medium text-foreground/80">
-                Password
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="block text-[13px] font-medium text-foreground/80">
+                  Password
+                </label>
+                <a
+                  href="/forgot-password"
+                  className="text-[12.5px] font-medium text-brand-600 transition-colors hover:text-brand-500 dark:text-brand-400"
+                >
+                  Forgot password?
+                </a>
+              </div>
               <div className="relative">
                 <Lock size={15} className="pointer-events-none absolute left-3.5 top-1/2 mt-1 -translate-y-1/2 text-subtle" />
                 <input

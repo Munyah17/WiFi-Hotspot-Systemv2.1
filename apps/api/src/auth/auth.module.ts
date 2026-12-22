@@ -5,6 +5,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
+import { UsersService } from './users.service';
+import { MailService } from './mail.service';
 import { TrialsModule } from '../trials/trials.module';
 import { AdminModule } from '../admin/admin.module';
 
@@ -23,7 +25,7 @@ import { AdminModule } from '../admin/admin.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, UsersService, MailService],
   exports: [AuthService],
 })
 export class AuthModule {}

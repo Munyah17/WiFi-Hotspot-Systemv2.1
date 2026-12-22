@@ -149,6 +149,11 @@ export const authApi = {
     ),
   register: (data: { email: string; password: string; firstName: string; lastName: string; tenantName: string }) =>
     api.post<AuthTokens>('/auth/register', data),
+  forgotPassword: (email: string) =>
+    api.post<{ ok: true; devResetUrl?: string }>('/auth/forgot-password', { email }),
+  resetPassword: (token: string, password: string) =>
+    api.post<{ ok: true }>('/auth/reset-password', { token, password }),
+  me: <T = unknown>() => api.get<T>('/auth/me'),
 };
 
 export interface CheckoutSession {
