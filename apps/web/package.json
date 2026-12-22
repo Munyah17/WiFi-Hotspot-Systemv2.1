@@ -21,7 +21,8 @@
     "clsx": "^2.1.1",
     "tailwind-merge": "^2.5.4",
     "lucide-react": "^0.447.0",
-    "date-fns": "^4.1.0"
+    "date-fns": "^4.1.0",
+    "@hotspotcloud/shared": "*"
   },
   "devDependencies": {
     "@types/node": "^22.7.5",
